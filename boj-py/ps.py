@@ -1,44 +1,69 @@
-import sys
-input = sys.stdin.readline
-sys.setrecursionlimit(10**6)
+import time
+import io
+import random
+from contextlib import redirect_stdout
 
-n = int(input())
-board = [list(map(int, input().split())) for _ in range(n)]
+def all_sum_of_subsets1(S, M):
+    DFS_sum_of_subsets1(S, M, 0, [], sum(S))
 
-# 우햐향 대각선에 비숍이 있는지
-diag = [False] * (2 * n)
-ans = 0
 
-# s : 좌하향 대각선의 인덱스
-# parity : 흑백 여부
-# cnt : 현재 비숍 개수
-# best : 지금까지 최대 비숍 개수
-def backtrack(s, parity, cnt):
-    global ans
-    if s >= 2 * n - 1:
-        return cnt
+def all_sum_of_subsets2(S, M):
+    DFS_sum_of_subsets2(S, M, 0, [], sum(S))
 
-    # pruning: 이미 best를 넘길 수 없는 경우 조기종료
-    remaining = (2 * n - 1 - s) // 2 + 1
-    if cnt + remaining <= ans:
-        return cnt
 
-    # 안 놓는 경우
-    ans = max(ans, backtrack(s + 2, parity, cnt))
+def DFS_sum_of_subsets1(S, M, level, sol, remaining):
+    if sum(sol) == M:
+        print(sol)
+        return
 
-    for r in range(max(0, s - n + 1), min(s, n - 1) + 1):
-        c = s - r
+    if sum(sol) > M or remaining + sum(sol) < M:
+        return
 
-        # r, c를 가지고 우하향 대각선 인덱스 계산
-        dd = r - c + n - 1
-        if board[r][c] and not diag[dd]:
-            diag[dd] = True
-            ans = max(ans, backtrack(s + 2, parity, cnt + 1))
-            diag[dd] = False
-    return ans
+    for i in range(level, len(S)):
+        sol.append(S[i])
+        DFS_sum_of_subsets1(S, M, i + 1, sol, remaining - S[i])
+        sol.pop()
 
-backtrack(0, 0, 0)
-t1 = ans
-ans = 0
-backtrack(1, 1, 0)
-print(ans + t1)
+
+def DFS_sum_of_subsets2(S, M, level, sol, remaining):
+    if sum(sol) == M:
+        print(sol)
+        return
+
+    if sum(sol) > M or remaining + sum(sol) < M:
+        return
+
+    for i in range(level, len(S)):
+        sol.append(S[i])
+        remaining -= S[i]
+        DFS_sum_of_subsets2(S, M, i + 1, sol, remaining)
+        sol.pop()
+
+
+def benchmark(func, S, M, repeat=10):
+    times = []
+
+    for _ in range(repeat):
+        f = io.StringIO()
+
+        start = time.perf_counter()
+        with redirect_stdout(f):
+            func(S, M)
+        end = time.perf_counter()
+
+        times.append(end - start)
+
+    return sum(times) / repeat
+
+
+random.seed(42)
+S = list(range(1, 20))
+random.shuffle(S)
+M = 100
+repeat = 10
+
+t1 = benchmark(all_sum_of_subsets1, S, M, repeat)
+t2 = benchmark(all_sum_of_subsets2, S, M, repeat)
+
+print(f"v1 시간: {t1:.6f}초")
+print(f"v2 시간: {t2:.6f}초")
