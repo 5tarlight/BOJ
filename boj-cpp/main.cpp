@@ -1,37 +1,54 @@
 #include <bits/stdc++.h>
 
 using namespace std;
-void fio() { cin.tie(nullptr); ios::sync_with_stdio(false); }
+
+inline int readInt() {
+    int x = 0;
+    char c = getchar_unlocked();
+
+    while (c < '0' || c > '9')
+        c = getchar_unlocked();
+
+    while ('0' <= c && c <= '9') {
+        x = x * 10 + (c - '0');
+        c = getchar_unlocked();
+    }
+
+    return x;
+}
 
 int main() {
-    fio();
+    int n = readInt();
 
-    string s; cin >> s;
-    int n = s.size();
+    int cnt[10001] = { 0 };
+    long long sum = 0;
 
-    for (int i = n - 2; i >= 0; i--) {
-        if (s[i] < s[i + 1]) {
-            char tmp = 127;
-            int idx;
+    for (int i = 0; i < n; i++) {
+        int x = readInt();
+        cnt[x]++;
+        sum += x;
+    }
 
-            for (int j = i + 1; j < n; j++) {
-                if (s[j] > s[i] && s[j] < tmp) {
-                    idx = j;
-                    tmp = s[j];
-                }
-            }
+    int target = (n + 1) / 2;
+    int acc = 0;
 
-            swap(s[i], s[idx]);
-            sort(s.begin() + i + 1, s.end());
+    for (int x = 1; x <= 10000; x++) {
+        acc += cnt[x];
+
+        if (acc >= target) {
+            printf("%d ", x);
             break;
         }
     }
 
-    cout << s;
+    long long q = sum / n;
+    long long r = sum % n;
 
-    // A < B < C < D < E
-    // A < B < C < E > D
-    // A < B < E > C < D
-    // A < B < E > D > C
-    // A < C > B < D < E
+    long long ans;
+    if (2 * r <= n)
+        ans = q;
+    else
+        ans = q + 1;
+
+    printf("%lld", ans);
 }
