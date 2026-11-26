@@ -1,54 +1,19 @@
 #include <bits/stdc++.h>
 
 using namespace std;
-
-inline int readInt() {
-    int x = 0;
-    char c = getchar_unlocked();
-
-    while (c < '0' || c > '9')
-        c = getchar_unlocked();
-
-    while ('0' <= c && c <= '9') {
-        x = x * 10 + (c - '0');
-        c = getchar_unlocked();
-    }
-
-    return x;
-}
+void fio() { cin.tie(nullptr); ios::sync_with_stdio(false); }
 
 int main() {
-    int n = readInt();
+    fio();
 
-    int cnt[10001] = { 0 };
-    long long sum = 0;
+    int x, y;
+    cin >> x >> y;
 
-    for (int i = 0; i < n; i++) {
-        int x = readInt();
-        cnt[x]++;
-        sum += x;
+    for (int i = 1; i <= x * y; i++) {
+        int k = 0;
+        if (i % y == 0) k += 1;
+        if (i % x == 0) k += 2;
+
+        if (k) cout << k;
     }
-
-    int target = (n + 1) / 2;
-    int acc = 0;
-
-    for (int x = 1; x <= 10000; x++) {
-        acc += cnt[x];
-
-        if (acc >= target) {
-            printf("%d ", x);
-            break;
-        }
-    }
-
-    long long q = sum / n;
-    long long r = sum % n;
-
-    long long ans;
-    if (2 * r <= n)
-        ans = q;
-    else
-        ans = q + 1;
-
-    printf("%lld", ans);
 }
